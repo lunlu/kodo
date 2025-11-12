@@ -221,7 +221,7 @@ class KubernetesManager:
         self.kubeconfig_path = kubeconfig_path
         self.disable_proxy = disable_proxy
         self.pods = {}
-        
+
         # Initialize Kubernetes client with proxy control
         with ProxyManager(disable_proxy=disable_proxy):
             try:
@@ -236,7 +236,8 @@ class KubernetesManager:
                 raise Exception("Please provide `kubeconfig_path` params")
             
             self.client = client.CoreV1Api()
-    
+            self.client.api_client.configuration.connection_pool_maxsize = 1024
+            self.client.api_client.configuration.retries = 3
     def create_pod_spec(
         self,
         name: str,
@@ -254,7 +255,7 @@ class KubernetesManager:
         env_spec = [{"name": k, "value": str(v)} for k, v in env_vars.items()]
         
         default_resources = {
-            "requests": {"cpu": "1", "memory": "1Gi"}
+            "requests": {"cpu": "0.5", "memory": "1Gi"}
         }
         if resources:
             default_resources.update(resources)
